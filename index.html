@@ -818,12 +818,26 @@ iframe{display:block;width:100%;border:none;margin:14px 0;border-radius:13px}
  #now #labelMenu,#now #speed,#now #full{display:none!important}
  #now .modes{justify-content:center}
 }
-</style></head>
+</style><style>
+#gameShelf {flex:none;width:44px;display:inline-flex;justify-content:center}
+@container player (max-width:445px) {
+    header #crate span {display:none}
+    header #crate {width:44px;padding:0}
+}
+@container player (max-width:355px) {header .brand span {display:none}}
+@container player (max-height:550px) and (min-aspect-ratio:1/1) {
+    header .brand {display:none}
+    #gameShelf {margin-right:auto}
+    #now .modes {left:calc(var(--edge-l) + 49px)}
+}
+</style>
+</head>
 <body>
 <div id="boot"><strong>Putar.</strong><p>Opening the listening room…</p><p>If this screen stays here, open the Putar website in Safari or Chrome. File previews may block the player.</p><a class="pill hot" href="https://putar-kl-room.astutemoat64.chatgpt.site">Open Putar</a></div>
 <div id="studio">
 <canvas id="room" aria-label="3D listening room. Drag the desk to rotate, pinch to zoom and tap the record to play."></canvas>
 <header id="topBar">
+<a class="circle" id="gameShelf" href="../Portfolio-Iddraizzafiq/play/" aria-label="Back to game shelf" title="Back to game shelf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a>
 <div class="brand"><i class="logo"></i><span>Putar<b>.</b></span></div>
 <button class="pill" id="crate" title="Record crate" aria-label="Record crate"><i data-i="crate"></i><span>Record crate</span></button>
 <button class="pill dark" id="spotify" aria-label="Spotify" title="Spotify"><i data-i="spotify"></i><span>Spotify</span></button>
