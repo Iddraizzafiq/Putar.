@@ -830,6 +830,26 @@ iframe{display:block;width:100%;border:none;margin:14px 0;border-radius:13px}
     #gameShelf {margin-right:auto}
     #now .modes {left:calc(var(--edge-l) + 49px)}
 }
+
+#room[data-pointer="action"] { cursor: pointer }
+#room[data-pointer="adjust"] { cursor: ns-resize }
+#room[data-pointer="drag"] { cursor: grabbing }
+/* Keep the deck's hit testing and native cursor hotspot in sync. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+    :root {
+        --point-rest: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%225.8%22%20fill%3D%22%23fff5db%22%20stroke%3D%22%23241f28%22%20stroke-width%3D%221%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%224%22%20fill%3D%22%23e65728%22%20stroke%3D%22%23e65728%22%20stroke-width%3D%220.2%22%2F%3E%3C%2Fsvg%3E") 12 12, default;
+        --point-link: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%228.4%22%20fill%3D%22none%22%20stroke%3D%22%23241f28%22%20stroke-width%3D%223.4%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%228.4%22%20fill%3D%22none%22%20stroke%3D%22%23fff5db%22%20stroke-width%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223.7%22%20fill%3D%22%23e65728%22%20stroke%3D%22%23fff5db%22%20stroke-width%3D%221.25%22%2F%3E%3C%2Fsvg%3E") 12 12, pointer;
+        --point-hold: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%224%22%20fill%3D%22%23fff5db%22%20stroke%3D%22%23241f28%22%20stroke-width%3D%221.6%22%2F%3E%3C%2Fsvg%3E") 12 12, grabbing;
+        --point-adjust: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M8%207L12%202%2016%207M8%2017L12%2022%2016%2017%22%20fill%3D%22none%22%20stroke%3D%22%23241f28%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M8%207L12%202%2016%207M8%2017L12%2022%2016%2017%22%20fill%3D%22none%22%20stroke%3D%22%23fff5db%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22%20fill%3D%22%23e65728%22%20stroke%3D%22%23fff5db%22%20stroke-width%3D%221.3%22%2F%3E%3C%2Fsvg%3E") 12 12, ns-resize;
+    }
+    html, body, #room { cursor: var(--point-rest) }
+    body :is(a[href],button:enabled:not(#pressPreview),summary,label[for],.sourceCover label,input[type="range"]:enabled,#autoLabel) {
+        cursor: var(--point-link) !important;
+    }
+    #room[data-pointer="action"] { cursor: var(--point-link) }
+    #room[data-pointer="adjust"] { cursor: var(--point-adjust) }
+    #room[data-pointer="drag"] { cursor: var(--point-hold) }
+}
 </style>
 </head>
 <body>
@@ -1696,6 +1716,12 @@ function fingerDistance(){
  const [a,b]=fingers.values();
  return max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))
 }
+function setDeckPointer(mode) {
+ if(room.dataset.pointer!==mode)room.dataset.pointer=mode;
+}
+function deckPointerFor(kind) {
+ return kind==='orbit'?'orbit':kind==='pitch'||kind==='cue'||kind==='volume'?'adjust':'action';
+}
 room.onpointerdown=e=>{
  if(!ready||e.button!==0)return;
  if(swap){swap=0;redraw=true}
@@ -1712,7 +1738,7 @@ room.onpointerdown=e=>{
  }
  if(drag)return;
  drag={...hit(x,y,e.pointerType==='touch'),x,y,id:e.pointerId,A,E,volume:deckLevel(),owner:stream,track:stream?.currentPath,start:stream?stream.ms:position(),run:playing,theta:polar(x,y),delta:0,moved:false};
- room.setPointerCapture(e.pointerId);room.style.cursor='grabbing'
+ room.setPointerCapture(e.pointerId);setDeckPointer(deckPointerFor(drag.kind)==='adjust'?'adjust':'drag')
 };
 room.onpointermove=e=>{
  const [x,y]=inputPoint(e);
@@ -1722,7 +1748,7 @@ room.onpointermove=e=>{
   if(fingers.size===2){zoom=clamp(pinch.zoom*fingerDistance()/pinch.distance,.75,1.55);dirty=true}
   return
  }
- if(!drag){let item=hit(x,y);room.style.cursor=item.kind==='orbit'?'grab':item.kind==='pitch'||item.kind==='cue'||item.kind==='volume'?'ns-resize':'pointer';room.title=item.tip;return}
+ if(!drag){let item=hit(x,y);setDeckPointer(deckPointerFor(item.kind));room.title=item.tip;return}
  if(e.pointerId!==drag.id)return;
  let dx=x-drag.x,dy=y-drag.y;
  if(!drag.moved&&Math.hypot(dx,dy)<(e.pointerType==='touch'?9:4))return;
@@ -1757,12 +1783,13 @@ function movePitch(x,y){
 function finish(e){
  fingers.delete(e.pointerId);
  if(pinch){
-  if(!fingers.size){pinch=null;room.style.cursor='grab'}
+  if(!fingers.size){pinch=null;setDeckPointer('orbit')}
   return
  }
  const [x,y]=inputPoint(e);
  if(!drag||e.pointerId!==drag.id)return;
- const d=drag;drag=null;room.style.cursor='grab';
+ const d=drag;drag=null;
+ setDeckPointer(e.type==='pointerup'&&e.pointerType!=='touch'&&ready?deckPointerFor(hit(x,y).kind):'orbit');
  if(d.owner!==stream)return;
  if(d.kind==='volume'&&d.moved&&stream){finishLevel(e.type!=='pointerup');return}
  if(d.track!==stream?.currentPath)return;
